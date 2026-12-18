@@ -8,13 +8,15 @@ from .sorters import insertion_sort, merge_sort, quick_sort
 
 def lower_bound_price(sorted_products: list[Product], min_price: float) -> int:
     """
-    Qiyməti `min_price`-dan böyük və ya bərabər olan ilk indeksin tapılması: O(log n).
+    Qiyməti `min_price`-dan böyük və ya bərabər (>=) olan ilk indeksin tapılması: O(log n).
     `sorted_products` qiymətə görə artan sırada olmalıdır.
+    `binary_range_search` bu indeksi aralığın daxil olan başlanğıc sərhədi kimi istifadə edir.
     """
     low = 0
     high = len(sorted_products)
     while low < high:
         mid = low + (high - low) // 2
+        # Ciddi kiçik (<) olduqda sol sərhədi irəli çəkirik; bərabərlik halında sol hissədə daha erkən indeks qala bilər.
         if sorted_products[mid].price < min_price:
             low = mid + 1
         else:
@@ -24,13 +26,15 @@ def lower_bound_price(sorted_products: list[Product], min_price: float) -> int:
 
 def upper_bound_price(sorted_products: list[Product], max_price: float) -> int:
     """
-    Qiyməti `max_price`-dan ciddi şəkildə böyük olan ilk indeksin tapılması: O(log n).
+    Qiyməti `max_price`-dan ciddi şəkildə böyük (>) olan ilk indeksin tapılması: O(log n).
     `sorted_products` qiymətə görə artan sırada olmalıdır.
+    `binary_range_search` bu indeksi Python dilimləməsinin [start:end] xaric olan son sərhədi kimi işlədir.
     """
     low = 0
     high = len(sorted_products)
     while low < high:
         mid = low + (high - low) // 2
+        # Kiçik-bərabər (<=) olduqda sol sərhədi irəli çəkirik ki, max_price-a bərabər bütün elementlər daxil qalsın.
         if sorted_products[mid].price <= max_price:
             low = mid + 1
         else:
@@ -64,7 +68,8 @@ def binary_range_search(
 ) -> list[Product]:
     """
     Qiyməti [min_price, max_price] aralığında olan məhsulları O(log n + k) vaxtda qaytarır.
-    `sorted_products` qiymətə görə artan sırada olmalıdır.
+    `lower_bound_price` ilk >= min_price indeksini (daxil), `upper_bound_price` isə
+    ilk > max_price indeksini (xaric) tapdığı üçün `sorted_products[start:end]` tam [min_price, max_price] dilimini verir.
     """
     if not sorted_products or min_price > max_price:
         return []

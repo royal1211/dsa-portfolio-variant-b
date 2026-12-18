@@ -33,6 +33,8 @@ def insertion_sort(
         current_item = result[i]
         current_key = keys[i]
         j = i - 1
+        # Yerdəyişmə şərti ciddi (< / >) müqayisədir: bərabər açarlar (==) yerini dəyişmir,
+        # buna görə eyni qiymətli məhsulların əvvəlki sırası qorunur (sabitlik mənbəyi).
         while j >= 0 and _should_come_before(current_key, keys[j], reverse):
             result[j + 1] = result[j]
             keys[j + 1] = keys[j]
@@ -68,7 +70,9 @@ def merge_sort(
         i = 0
         j = 0
         while i < len(left) and j < len(right):
-            # Bərabərlik halında sol tərəfi seçmək sabitliyi (stability) qoruyur.
+            # Birləşdirmə addımında açarlar bərabər olduqda (right[j][0] == left[i][0])
+            # _should_come_before False qaytarır və sol tərəfin elementi (left[i]) götürülür;
+            # bu qayda eyni qiymətli elementlərin ilkin sırasını qoruyur (sabitliyin mənbəyi).
             if _should_come_before(right[j][0], left[i][0], reverse):
                 merged.append(right[j])
                 j += 1
@@ -124,7 +128,13 @@ def quick_sort(
 
     def _quicksort_range(low: int, high: int) -> None:
         while low < high:
+            # Median-of-three pivot seçimi: baş, orta və son elementlərin medianını götürürük ki,
+            # artıq sıralı (artan/azalan) girişlərdə pis pivot seçilib O(n^2)-ə düşməsin.
             pivot = _median_of_three_pivot(low, high)
+            # 3-way partition (Dutch National Flag) 3 zona yaradır:
+            # [low..lt-1] < pivot, [lt..gt] == pivot, [gt+1..high] > pivot.
+            # Swap əməliyyatları uzaq indeksləri (lt, i, gt) bir-biri ilə dəyişdirdiyi üçün
+            # bərabər açarların ilkin nisbi sırası pozula bilər (qeyri-sabitliyin səbəbi).
             lt = low
             gt = high
             i = low
