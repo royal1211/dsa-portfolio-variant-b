@@ -74,3 +74,21 @@ class Graph:
                     visited.add(neighbor)
                     queue.append(neighbor)
         return order
+
+    def dfs(self, start: Any) -> list[Any]:
+        """Dərinə axtarış (DFS, iterativ): O(V + E)."""
+        if start not in self.adj:
+            return []
+        visited: set[Any] = set()
+        stack: list[Any] = [start]
+        order: list[Any] = []
+        while stack:
+            node = stack.pop()
+            if node in visited:
+                continue
+            visited.add(node)
+            order.append(node)
+            for neighbor in reversed(self.adj[node]):
+                if neighbor not in visited:
+                    stack.append(neighbor)
+        return order

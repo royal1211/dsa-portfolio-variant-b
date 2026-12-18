@@ -69,7 +69,7 @@ def measure_range_search_time(
     return statistics.median(timings_us)
 
 
-def run_benchmarks(output_dir: Path | None = None) -> tuple[Path, Path]:
+def run_benchmarks(output_dir: Path | None = None) -> tuple[Path, Path, Path]:
     """Bütün ölçmələri icra edir, CSV və PNG qrafik fayllarını yaradır."""
     if output_dir is None:
         output_dir = Path(__file__).resolve().parent.parent / "results"
@@ -84,6 +84,7 @@ def run_benchmarks(output_dir: Path | None = None) -> tuple[Path, Path]:
     }
 
     rows: list[dict[str, str | int | float]] = []
+    range_rows: list[dict[str, int | float]] = []
 
     for dist in distributions:
         for size in sizes:
@@ -98,6 +99,14 @@ def run_benchmarks(output_dir: Path | None = None) -> tuple[Path, Path]:
                         "time_ms": round(ms, 4),
                     }
                 )
+            if dist == "ascending":
+                us = measure_range_search_time(dataset, 50.0, 250.0, repeats=50)
+                range_rows.append(
+                    {
+                        "size": size,
+                        "time_us": round(us, 2),
+                    }
+                )
 
     csv_path = output_dir / "benchmark_results.csv"
     with csv_path.open("w", newline="", encoding="utf-8") as f:
@@ -107,9 +116,15 @@ def run_benchmarks(output_dir: Path | None = None) -> tuple[Path, Path]:
         writer.writeheader()
         writer.writerows(rows)
 
+    range_csv_path = output_dir / "range_search_results.csv"
+    with range_csv_path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=["size", "time_us"])
+        writer.writeheader()
+        writer.writerows(range_rows)
+
     png_path = output_dir / "sorting_benchmark.png"
     _plot_results(rows, sizes, distributions, png_path)
-    return csv_path, png_path
+    return csv_path, range_csv_path, png_path
 
 
 def _plot_results(
@@ -161,6 +176,7 @@ def _plot_results(
 
 
 if __name__ == "__main__":
-    csv_file, png_file = run_benchmarks()
+    csv_file, range_csv_file, png_file = run_benchmarks()
     print(f"CSV yaradıldı: {csv_file}")
+    print(f"Aralıq axtarışı CSV yaradıldı: {range_csv_file}")
     print(f"PNG yaradıldı: {png_file}")
