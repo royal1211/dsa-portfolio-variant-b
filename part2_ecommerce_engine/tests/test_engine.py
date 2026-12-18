@@ -4,8 +4,13 @@ import ast
 import inspect
 import unittest
 
+from part2_ecommerce_engine.src import benchmark as benchmark_module
 from part2_ecommerce_engine.src import search as search_module
 from part2_ecommerce_engine.src import sorters as sorters_module
+from part2_ecommerce_engine.src.benchmark import (
+    generate_stability_datasets,
+    measure_stability,
+)
 from part2_ecommerce_engine.src.models import Product
 from part2_ecommerce_engine.src.search import (
     binary_range_search,
@@ -158,8 +163,8 @@ class TestEcommerceEngine(unittest.TestCase):
         self.assertEqual([p.product_id for p in result], [1, 4])
 
     def test_no_builtin_sort_or_bisect_used(self) -> None:
-        """sorters.py və search.py daxilində sorted/sort/heapq/bisect istifadə olunmadığını AST ilə yoxlayır."""
-        for mod in (sorters_module, search_module):
+        """src/ modullarında sorted/sort/heapq/bisect istifadə olunmadığını AST ilə yoxlayır."""
+        for mod in (sorters_module, search_module, benchmark_module):
             tree = ast.parse(inspect.getsource(mod))
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):
@@ -172,6 +177,59 @@ class TestEcommerceEngine(unittest.TestCase):
                         self.assertNotEqual(node.func.id, "sorted")
                     elif isinstance(node.func, ast.Attribute):
                         self.assertNotEqual(node.func.attr, "sort")
+
+    def test_edge_case_zero_price_products(self) -> None:
+        """Sıfır qiymətli (0.0) məhsulların hər 3 alqoritmlə düzgün sıralanması."""
+        items = [
+            _make_product(1, 15.0),
+            _make_product(2, 0.0),
+            _make_product(3, 5.0),
+            _make_product(4, 0.0),
+        ]
+        for sorter in self.ALL_SORTERS:
+            res = sorter(items, key=lambda p: p.price)
+            self._assert_sorted_by_price(res)
+            self.assertEqual([p.price for p in res], [0.0, 0.0, 5.0, 15.0])
+
+    def test_generic_key_with_negative_and_zero_numbers(self) -> None:
+        """Mənfi və sıfır ədədlər ([-3, 0, -1, 5, 0]) üzərində ümumi key ilə sıralama."""
+        nums = [-3, 0, -1, 5, 0]
+        for sorter in self.ALL_SORTERS:
+            res = sorter(nums, key=lambda x: x)
+            self.assertEqual(res, [-3, -1, 0, 0, 5])
+
+    def test_stability_large_duplicate_dataset(self) -> None:
+        """n=500 təkrarlanan qiymətli məlumatda Insertion və Merge Sort sabitliyi (0 pozuntu)."""
+        scenarios = generate_stability_datasets(500, seed=42)
+        for scenario_name, data in scenarios.items():
+            for stable_sorter in (insertion_sort, merge_sort):
+                out = stable_sorter(list(data), key=lambda p: p.price)
+                violations = measure_stability(data, out)
+                self.assertEqual(
+                    violations,
+                    0,
+                    msg=f"{stable_sorter.__name__} ({scenario_name}) sabitliyi pozdu!",
+                )
+
+    def test_quick_sort_instability_demonstration(self) -> None:
+        """Deterministik 7 elementli nümunədə Quick Sort-un qeyri-sabitliyini göstərir."""
+        items = [
+            _make_product(1, 20.0, rating=5.0),
+            _make_product(2, 10.0, rating=4.9),
+            _make_product(3, 20.0, rating=4.8),
+            _make_product(4, 30.0, rating=4.7),
+            _make_product(5, 20.0, rating=4.6),
+            _make_product(6, 10.0, rating=4.5),
+            _make_product(7, 20.0, rating=4.4),
+        ]
+        ins_ids = [p.product_id for p in insertion_sort(items, key=lambda p: p.price)]
+        mrg_ids = [p.product_id for p in merge_sort(items, key=lambda p: p.price)]
+        qck_ids = [p.product_id for p in quick_sort(items, key=lambda p: p.price)]
+
+        self.assertEqual(ins_ids, [2, 6, 1, 3, 5, 7, 4])
+        self.assertEqual(mrg_ids, [2, 6, 1, 3, 5, 7, 4])
+        self.assertEqual(qck_ids, [2, 6, 3, 7, 5, 1, 4])
+        self.assertGreater(measure_stability(items, quick_sort(items, key=lambda p: p.price)), 0)
 
 
 if __name__ == "__main__":
