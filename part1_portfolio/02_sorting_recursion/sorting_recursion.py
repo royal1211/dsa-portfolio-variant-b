@@ -1,50 +1,56 @@
-"""Çeşidləmə və rekursiya üzrə portfolio modulu (tam işlək versiya)."""
-
-from typing import Any, Callable, TypeVar
-
-T = TypeVar("T")
+"""Rekursiya və sadə çeşidləmə alqoritmləri (AI ilə hazırlanmış tədris modulu)."""
 
 
-def recursive_binary_sum(arr: list[int], left: int = 0, right: int | None = None) -> int:
-    """Divide-and-Conquer üsulu ilə cəmin rekursiv hesablanması: O(n) vaxt, O(log n) stack."""
-    if right is None:
-        right = len(arr) - 1
-    if left > right:
+def factorial(n):
+    # Verilmiş n ədədinin faktorialını rekursiv hesablayır; vaxt O(n), yaddaş O(n).
+    if n < 0:
+        raise ValueError("Mənfi ədədin faktorialı olmur.")
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)
+
+
+def fibonacci(n):
+    # n-ci Fibonacci ədədini rekursiv tapır; vaxt O(2^n), yaddaş O(n).
+    if n < 0:
+        raise ValueError("İndeks mənfi ola bilməz.")
+    if n <= 1:
+        return n
+    return fibonacci(n - 1) + fibonacci(n - 2)
+
+
+def recursive_sum(arr):
+    # Siyahının elementlərinin cəmini rekursiv hesablayır; vaxt O(n), yaddaş O(n).
+    if not arr:
         return 0
-    if left == right:
-        return arr[left]
-    mid = left + (right - left) // 2
-    return recursive_binary_sum(arr, left, mid) + recursive_binary_sum(arr, mid + 1, right)
+    return arr[0] + recursive_sum(arr[1:])
 
 
-def insertion_sort_basic(items: list[T], key: Callable[[T], Any] | None = None) -> list[T]:
-    """Sadə, sabit Insertion Sort: ən yaxşı O(n), orta/ən pis O(n^2)."""
-    key_fn = key or (lambda x: x)
-    arr = list(items)
-    for i in range(1, len(arr)):
-        cur = arr[i]
-        cur_k = key_fn(cur)
-        j = i - 1
-        while j >= 0 and key_fn(arr[j]) > cur_k:
-            arr[j + 1] = arr[j]
-            j -= 1
-        arr[j + 1] = cur
-    return arr
+def selection_sort(arr):
+    # Hər addımda ən kiçik elementi seçib önə gətirərək sıralayır; vaxt O(n^2), yaddaş O(1) əlavə.
+    res = list(arr)
+    n = len(res)
+    for i in range(n):
+        min_idx = i
+        for j in range(i + 1, n):
+            if res[j] < res[min_idx]:
+                min_idx = j
+        res[i], res[min_idx] = res[min_idx], res[i]
+    return res
 
 
-def merge_sort_basic(items: list[T], key: Callable[[T], Any] | None = None) -> list[T]:
-    """Sadə, sabit rekursiv Merge Sort: bütün hallarda O(n log n)."""
-    key_fn = key or (lambda x: x)
-    if len(items) <= 1:
-        return list(items)
-    mid = len(items) // 2
-    left = merge_sort_basic(items[:mid], key=key_fn)
-    right = merge_sort_basic(items[mid:], key=key_fn)
+def merge_sort(arr):
+    # Massivi yarıya bölüb rekursiv sıralayır və birləşdirir; vaxt O(n log n), yaddaş O(n).
+    if len(arr) <= 1:
+        return list(arr)
+    mid = len(arr) // 2
+    left = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
 
-    merged: list[T] = []
+    merged = []
     i = j = 0
     while i < len(left) and j < len(right):
-        if key_fn(left[i]) <= key_fn(right[j]):
+        if left[i] <= right[j]:
             merged.append(left[i])
             i += 1
         else:
@@ -53,3 +59,12 @@ def merge_sort_basic(items: list[T], key: Callable[[T], Any] | None = None) -> l
     merged.extend(left[i:])
     merged.extend(right[j:])
     return merged
+
+
+if __name__ == "__main__":
+    print("Faktorial(5):", factorial(5))
+    print("Fibonacci(7):", fibonacci(7))
+    print("Rekursiv cəm([3, 5, 2, 8]):", recursive_sum([3, 5, 2, 8]))
+    nums = [64, 25, 12, 22, 11]
+    print("Selection Sort:", selection_sort(nums))
+    print("Merge Sort:", merge_sort(nums))
