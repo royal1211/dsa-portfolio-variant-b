@@ -140,13 +140,14 @@ Tam verilənlər [stability_results.csv](../part2_ecommerce_engine/results/stabi
 
 **AI istifadəsinin iş bölgüsü, mərhələlər və sorğular:**
 
-Bu layihədə iki AI vasitəsindən istifadə olunub: **Claude (Anthropic)** sorğuların (promptların) hazırlanması, planlaşdırma və yoxlama üçün, **Antigravity** isə kodun, testlərin, benchmarkın və sənədlərin icrası üçün. Antigravity-yə verilən promptların strukturunu Claude hazırlayıb, tələbə onları Antigravity-yə olduğu kimi verib. Nəticələr tələbə tərəfindən GitHub-dan təmiz klonla yoxlanılıb (testlər, benchmark, kodun eyniliyi).
+Bu layihədə iki AI vasitəsindən istifadə olunub: **Claude (Anthropic)** sorğuların (promptların) hazırlanması, planlaşdırma və yoxlama üçün, **Antigravity** isə kodun, testlərin, benchmarkın və sənədlərin icrası üçün. Antigravity-yə verilən promptların strukturunu Claude hazırlayıb, tələbə onları Antigravity-yə olduğu kimi verib. Nəticələr tələbə tərəfindən öz kompüterində testlər və benchmark işlədilərək, həmçinin Claude ilə GitHub-dakı son versiya təmiz klonla yoxlanılaraq təsdiq edilib.
 
 - **İlkin mərhələ (ideya, repozitoriya skeleti):** Layihənin ilkin strukturu və Part II-nin ilk versiyası Antigravity ilə hazırlanıb.
 - **Rubrika auditi və boşluqların bağlanması (Part II):** Claude rubrikaya uyğunluğu yoxlayıb və Antigravity üçün prompt hazırlayıb. Antigravity bu promptla empirik sabitlik ölçməsini (`measure_stability`, `stability_results.csv`), `n=100–10000` benchmarkını, əlavə testləri (cəmi 13), kök `README.md` və `requirements.txt` faylını, `sorters.py` və `search.py`-dakı izahat şərhlərini yazıb və hesabatı yeniləyib.
 - **Part I (laboratoriya portfoliosu):** Claude laboratoriya repozitoriyalarını yoxlayıb və Antigravity üçün prompt hazırlayıb. Antigravity bu promptla Lab1–Lab4 kodlarını olduğu kimi köçürüb (SHA-256 ilə yoxlanılıb), README-ləri yazıb, çatışmayan iki mövzu üçün (rekursiya/çeşidləmə, BST/Qraf) sadə Python modullarını yazıb və hesabatı yeniləyib. (Qeyd: orijinal Lab2 repozitoriyasının README faylına əsasən Lab2-nin planı da AI dəstəyi ilə qurulub.)
 - **Test yazımı:** 13 unit test Antigravity tərəfindən yazılıb.
 - **Yoxlama və debugging:** Claude ilə nəticələr yoxlanılıb (testlərin keçməsi, laboratoriya fayllarının orijinalla müqayisəsi, README və hesabat iddialarının koda uyğunluğu).
+- **Hesabatın dəqiqləşdirilməsi:** Bölmə 5.2-dəki yoxlama cümləsinin dəqiqləşdirilməsi Antigravity ilə edilib (Claude tərəfindən hazırlanmış qısa sorğu ilə: 'Yalnız bölmə 5.2-dəki bir cümləni dəqiqləşdir, başqa heç nəyə toxunma').
 
 **Antigravity-yə verilən əsas promptlar (Claude tərəfindən hazırlanıb, qısaldılmış formada):**
 
