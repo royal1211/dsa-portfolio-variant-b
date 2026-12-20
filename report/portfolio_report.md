@@ -14,7 +14,10 @@ Müasir e-ticarət platformalarında istifadəçilər minlərlə məhsul arasın
 - Sabitlik (Stability) tələbi: Məhsullar qiymətə görə çeşidlənərkən eyni qiymətli məhsulların əvvəlki reytinq sırası pozulmamalıdır. Empirik sabitlik ölçməsi ([stability_results.csv](../part2_ecommerce_engine/results/stability_results.csv)) göstərir ki, $n=2000$ olduqda `insertion_sort` və `merge_sort` bütün ssenarilərdə `0` pozuntu ilə sabit qalır, `quick_sort` isə `6100`–`13743` sıra pozuntusu yaradır. Bu səbəbdən e-ticarət mühərrikində (`query_products`) defolt çeşidləyici kimi `merge_sort` seçilmişdir.
 
 ### 1.3 Layihə Strukturu
-- `part1_portfolio/`: Xətti strukturlar (`01_linear`), Çeşidləmə və rekursiya (`02_sorting_recursion`), Axtarış və heşləmə (`03_search_hashing`), Qeyri-xətti strukturlar — BST və Qraf (`04_nonlinear_bst_graph`) üzrə README və işlək kodlar.
+- `part1_portfolio/`:
+  - `01_linear/`: Tələbənin öz laboratoriya işləri — `lab1_linked_list_csharp/` (C#, 9 tapşırıq), `lab2_playlist_history_queue_csharp/` (C#, pleylist, tarixçə, növbə) və `lab3_queues_python/` (Python, `collections.deque` növbələri).
+  - `03_search_hashing/`: Tələbənin öz laboratoriya işi — `lab4_hash_tables_python/` (Python, Separate Chaining + MAD, Open Addressing, kolliziya analizi).
+  - `02_sorting_recursion/` və `04_nonlinear_bst_graph/`: Bu mövzular üzrə laboratoriya işi olmadığı üçün AI (Antigravity) ilə hazırlanmış sadə Python modulları (`sorting_recursion.py` və `bst_graph.py`).
 - `part2_ecommerce_engine/src/`: `models.py`, `sorters.py`, `search.py`, `benchmark.py`.
 - `part2_ecommerce_engine/tests/test_engine.py`: 13 avtomatlaşdırılmış test (edge case-lər, mənfi/sıfır dəyərlər, sabitlik, Quick Sort qeyri-sabitlik nümunəsi, inteqrasiya və AST yoxlaması).
 - `part2_ecommerce_engine/results/`: `benchmark_results.csv`, `range_search_results.csv`, `stability_results.csv`, `sorting_benchmark.png` və `stability_benchmark.png`.
@@ -134,9 +137,10 @@ Tam verilənlər [stability_results.csv](../part2_ecommerce_engine/results/stabi
 - **$N > 10^7$ Miqyaslanma Analizi:** $10^7+$ məhsulda Python obyektlərini RAM-da saxlamaq və `merge_sort`-un $O(n)$ köməkçi siyahısını yaratmaq yaddaş limitini (OOM) aşır. İstehsal mühitində bunun qarşısı **External Merge Sort** (diskdə blok-blok çeşidləmə + $k$-yollu birləşdirmə), **B-Tree / verilənlər bazası indeksləməsi** (`(category, price)` indeksi ilə $O(\log N + k)$ aralıq sorğuları) və **paylanmış emal** (shard-lara bölünmüş Spark/Elasticsearch axtarışı) ilə alınır.
 
 ### 5.2 AI Şəffaflıq Bəyanatı
-Bu layihənin hazırlanmasında **Antigravity** AI köməkçisindən istifadə olunmuşdur:
-- **Əvvəlki mərhələlər:** Qovluq strukturunun qurulması, `part1_portfolio/` və `part2_ecommerce_engine/` modullarının yazılması, ilkin benchmark/hesabat və rubrika auditi.
-- **Bu sessiyadakı işlər:** `benchmark.py`-a empirik sabitlik ölçməsinin (`measure_stability`, `stability_results.csv`, `stability_benchmark.png`) və $n=100..10000$ (5 təkrar) ölçmələrinin əlavə edilməsi; 4 əlavə testin yazılması (cəmi 13 test); kök `README.md` və `requirements.txt` yaradılması; `sorters.py`/`search.py`-da müdafiə şərhlərinin dəqiqləşdirilməsi; `portfolio_report.md`-nin nisbi yollar və real nəticələrlə yenilənməsi.
-- **İstifadə olunan əsas promptun mənası:** *"Qiymətləndirmə rubrikasındakı boşluqları bağla: sabitliyin empirik ölçülməsini və Quick Sort qeyri-sabitlik nümunəsini əlavə et, testləri >=13-ə çatdır, benchmark-ı n=10000-ə qədər genişləndir, kök README.md/requirements.txt yaz, hesabatı nisbi yollar və real rəqəmlərlə yenilə, keşləri təmizləyib məntiqi commit-lər et."*
+Bu layihədə tələbənin öz işləri ilə AI (Antigravity) dəstəyi arasındakı sərhəd aşağıdakı kimidir:
+- **Part I — Xətti struktur (Lab1, Lab2, Lab3) və Heş (Lab4):** Bu mövzular tələbənin öz semestr laboratoriya işləridir. Antigravity onları yazmayıb, yalnız orijinal repozitoriyalardan olduğu kimi repozitoriyaya köçürüb, qovluq strukturunu və README-ləri hazırlayıb.
+- **Lab2 qeydi:** Orijinal Lab2 repozitoriyasının README faylında qeyd olunduğu kimi, Lab2-nin planı AI dəstəyi ilə qurulub.
+- **Part I — Rekursiya/Çeşidləmə (`02_sorting_recursion/`) və BST/Qraf (`04_nonlinear_bst_graph/`):** Bu iki mövzu üzrə tələbənin laboratoriya işi olmadığı üçün onların sadə Python kodu Antigravity ilə hazırlanıb.
+- **Part II (`part2_ecommerce_engine/` və hesabat):** E-ticarət mühərrikinin (`models.py`, `sorters.py`, `search.py`, `benchmark.py`), 13 unit testin, vaxt və sabitlik benchmarklarının (`stability_results.csv`, `stability_benchmark.png`), kök `README.md`-nin və bu hesabatın hazırlanmasında Antigravity istifadə olunub.
 
-Bütün alqoritmlər, `pytest` testləri (`13 passed`) və `benchmark.py` ölçmələri yerli mühitdə icra edilərək nəticələri birbaşa yoxlanılmışdır.
+Bütün Python alqoritmləri, `pytest` testləri (`13 passed`) və `benchmark.py` ölçmələri yerli mühitdə icra edilərək nəticələri birbaşa yoxlanılmışdır.
