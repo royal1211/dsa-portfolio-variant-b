@@ -16,3 +16,10 @@ htmlcov/
 .venv/
 venv/
 env/
+
+# Visual Studio / C# build artifacts
+.vs/
+bin/
+obj/
+*.suo
+*.user
