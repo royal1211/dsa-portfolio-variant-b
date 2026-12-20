@@ -137,10 +137,18 @@ Tam verilənlər [stability_results.csv](../part2_ecommerce_engine/results/stabi
 - **$N > 10^7$ Miqyaslanma Analizi:** $10^7+$ məhsulda Python obyektlərini RAM-da saxlamaq və `merge_sort`-un $O(n)$ köməkçi siyahısını yaratmaq yaddaş limitini (OOM) aşır. İstehsal mühitində bunun qarşısı **External Merge Sort** (diskdə blok-blok çeşidləmə + $k$-yollu birləşdirmə), **B-Tree / verilənlər bazası indeksləməsi** (`(category, price)` indeksi ilə $O(\log N + k)$ aralıq sorğuları) və **paylanmış emal** (shard-lara bölünmüş Spark/Elasticsearch axtarışı) ilə alınır.
 
 ### 5.2 AI Şəffaflıq Bəyanatı
-Bu layihədə tələbənin öz işləri ilə AI (Antigravity) dəstəyi arasındakı sərhəd aşağıdakı kimidir:
-- **Part I — Xətti struktur (Lab1, Lab2, Lab3) və Heş (Lab4):** Bu mövzular tələbənin öz semestr laboratoriya işləridir. Antigravity onları yazmayıb, yalnız orijinal repozitoriyalardan olduğu kimi repozitoriyaya köçürüb, qovluq strukturunu və README-ləri hazırlayıb.
-- **Lab2 qeydi:** Orijinal Lab2 repozitoriyasının README faylında qeyd olunduğu kimi, Lab2-nin planı AI dəstəyi ilə qurulub.
-- **Part I — Rekursiya/Çeşidləmə (`02_sorting_recursion/`) və BST/Qraf (`04_nonlinear_bst_graph/`):** Bu iki mövzu üzrə tələbənin laboratoriya işi olmadığı üçün onların sadə Python kodu Antigravity ilə hazırlanıb.
-- **Part II (`part2_ecommerce_engine/` və hesabat):** E-ticarət mühərrikinin (`models.py`, `sorters.py`, `search.py`, `benchmark.py`), 13 unit testin, vaxt və sabitlik benchmarklarının (`stability_results.csv`, `stability_benchmark.png`), kök `README.md`-nin və bu hesabatın hazırlanmasında Antigravity istifadə olunub.
 
-Bütün Python alqoritmləri, `pytest` testləri (`13 passed`) və `benchmark.py` ölçmələri yerli mühitdə icra edilərək nəticələri birbaşa yoxlanılmışdır.
+**AI istifadəsinin iş bölgüsü, mərhələlər və sorğular:**
+
+Bu layihədə iki AI vasitəsindən istifadə olunub: **Claude (Anthropic)** sorğuların (promptların) hazırlanması, planlaşdırma və yoxlama üçün, **Antigravity** isə kodun, testlərin, benchmarkın və sənədlərin icrası üçün. Antigravity-yə verilən promptların strukturunu Claude hazırlayıb, tələbə onları Antigravity-yə olduğu kimi verib. Nəticələr tələbə tərəfindən GitHub-dan təmiz klonla yoxlanılıb (testlər, benchmark, kodun eyniliyi).
+
+- **İlkin mərhələ (ideya, repozitoriya skeleti):** Layihənin ilkin strukturu və Part II-nin ilk versiyası Antigravity ilə hazırlanıb.
+- **Rubrika auditi və boşluqların bağlanması (Part II):** Claude rubrikaya uyğunluğu yoxlayıb və Antigravity üçün prompt hazırlayıb. Antigravity bu promptla empirik sabitlik ölçməsini (`measure_stability`, `stability_results.csv`), `n=100–10000` benchmarkını, əlavə testləri (cəmi 13), kök `README.md` və `requirements.txt` faylını, `sorters.py` və `search.py`-dakı izahat şərhlərini yazıb və hesabatı yeniləyib.
+- **Part I (laboratoriya portfoliosu):** Claude laboratoriya repozitoriyalarını yoxlayıb və Antigravity üçün prompt hazırlayıb. Antigravity bu promptla Lab1–Lab4 kodlarını olduğu kimi köçürüb (SHA-256 ilə yoxlanılıb), README-ləri yazıb, çatışmayan iki mövzu üçün (rekursiya/çeşidləmə, BST/Qraf) sadə Python modullarını yazıb və hesabatı yeniləyib. (Qeyd: orijinal Lab2 repozitoriyasının README faylına əsasən Lab2-nin planı da AI dəstəyi ilə qurulub.)
+- **Test yazımı:** 13 unit test Antigravity tərəfindən yazılıb.
+- **Yoxlama və debugging:** Claude ilə nəticələr yoxlanılıb (testlərin keçməsi, laboratoriya fayllarının orijinalla müqayisəsi, README və hesabat iddialarının koda uyğunluğu).
+
+**Antigravity-yə verilən əsas promptlar (Claude tərəfindən hazırlanıb, qısaldılmış formada):**
+
+1. *Part II boşluqlarının bağlanması:* "Layihə demək olar ki, tamdır; rubrikadakı boşluqları bağla. Sabitliyin empirik ölçülməsini əlavə et (random, ascending, descending girişlər, eyni qiymətli məhsullarda reytinq sırasının pozuntu sayı, `stability_results.csv`), Quick Sort-un sabit olmadığını göstərən deterministik nümunə tap, testləri ən azı 13-ə çatdır (boş, tək element, təkrarlanan açar, sıfır/mənfi dəyər, sıralı və tərs sıralı giriş), benchmarkı n=10000-ə qədər genişləndir (5 təkrar, median), qrafikləri yenilə, kök README və requirements yaz, hesabatı nisbi yollar və real nəticələrlə yenilə. `sorted()`, `.sort()`, `heapq`, `bisect` istifadə etmə. Heç nəyi uydurma, yoxlamadığın şeyi 'yoxlanılıb' demə."
+2. *Part I laboratoriya portfoliosu:* "Mənim 4 laboratoriya repozitoriyamı klonla və kodu olduğu kimi `part1_portfolio/` içinə köçür (dəyişmə, formatlama, düzəltmə yoxdur; SHA-256 ilə yoxla). `.vs`, `bin`, `obj` fayllarını köçürmə. Hər laboratoriya üçün yalnız koda əsaslanan qısa README yaz. Rekursiya/çeşidləmə və BST/Qraf üçün laboratoriya işim olmadığı üçün sadə, qısa Python modulları yaz, README-lərdə və hesabatda bunun AI ilə hazırlandığını açıq göstər. Part II fayllarına toxunma, 13 test keçməlidir."
