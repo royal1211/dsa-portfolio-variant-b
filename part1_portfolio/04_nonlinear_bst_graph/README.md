@@ -1,14 +1,15 @@
-# 04. Qeyri-Xətti Strukturlar: BST və Qraflar (Non-Linear: BST & Graphs)
+Qeyd: bu modul mənim laboratoriya işim deyil, AI (Antigravity) ilə hazırlanıb, çünki bu mövzu üzrə laboratoriya işim yoxdur.
 
-Bu modul İkili Axtarış Ağacı (Binary Search Tree - BST) və Qraf (Adjacency List, BFS/DFS) strukturlarının əsas skeletlərini təqdim edir.
+# 04. Qeyri-Xətti Strukturlar: BST və Qraf
 
-## Mürəkkəblik Xülasəsi
+- **Mövzu:** İkili Axtarış Ağacı (BST) və Qraf (BFS, DFS)
+- **Fayl:** `bst_graph.py`
 
-| Struktur / Alqoritm | Orta Vaxt | Ən Pis Vaxt | Yaddaş |
-| :--- | :---: | :---: | :---: |
-| BST (Axtarış / Əlavə etmə) | $O(\log n)$ | $O(n)$ (balanssız) | $O(n)$ |
-| Qraf BFS (Eninə keçid) | $O(V + E)$ | $O(V + E)$ | $O(V)$ |
-| Qraf DFS (Dərinə keçid) | $O(V + E)$ | $O(V + E)$ | $O(V)$ |
+## Sinif və Funksiyalar
+- `BinarySearchTree`: `insert`, `search`, `inorder`
+- `Graph` (qonşuluq siyahısı): `add_edge`, `bfs`, `dfs`
 
-## Fayllar
-- `bst_graph.py`: `BSTNode`, `BinarySearchTree` və `Graph` (BFS/DFS) skeletləri.
+## Necə İşlədilir
+```powershell
+python bst_graph.py
+```
