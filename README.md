@@ -16,8 +16,11 @@ dsa-portfolio-variant-b/
 │   │   └── lab4_hash_tables_python/
 │   └── 04_nonlinear_bst_graph/
 ├── part2_ecommerce_engine/
-│   ├── src/                   # models.py, sorters.py, search.py, benchmark.py
-│   ├── tests/                 # test_engine.py (13 unit test)
+│   ├── models.py
+│   ├── sorters.py
+│   ├── search.py
+│   ├── benchmark.py
+│   ├── test_engine.py
 │   └── results/               # CSV nəticələri və PNG qrafiklər
 ├── report/
 │   └── portfolio_report.md    # 5 bölmədən ibarət tam hesabat
@@ -47,15 +50,16 @@ python -m pip install -r requirements.txt
 Layihənin kök qovluğundan:
 
 ```powershell
-python -m pytest part2_ecommerce_engine/tests/test_engine.py -v
+python -m pytest part2_ecommerce_engine/test_engine.py -v
 ```
 
-## Benchmark və Sabitlik Ölçmələrinin İcrası
+## Benchmark, Sabitlik Ölçməsi və Nümunə İcrası
 
 Layihənin kök qovluğundan:
 
 ```powershell
-python -m part2_ecommerce_engine.src.benchmark
+python part2_ecommerce_engine/benchmark.py
+python part2_ecommerce_engine/sorters.py
 ```
 
-Bu əmr `part2_ecommerce_engine/results/` qovluğunda vaxt (`benchmark_results.csv`, `range_search_results.csv`, `sorting_benchmark.png`) və sabitlik (`stability_results.csv`, `stability_benchmark.png`) fayllarını yaradır.
+`benchmark.py` `part2_ecommerce_engine/results/` qovluğunda vaxt (`benchmark_results.csv`, `range_search_results.csv`, `sorting_benchmark.png`) və sabitlik (`stability_results.csv`, `stability_benchmark.png`) fayllarını yaradır. `sorters.py` isə 7 məhsullu sabitlik nümunəsini göstərir.

@@ -9,7 +9,7 @@
 Müasir e-ticarət platformalarında istifadəçilər minlərlə məhsul arasında qiymət aralığına (`[min_price, max_price]`), kateqoriyaya və minimum reytinqə görə sürətli filtrasiya, həmçinin nəticələrin qiymət, reytinq, satış sayı və ya ada görə çeşidlənməsini tələb edir.
 
 ### 1.2 Məlumat Modeli və Məhdudiyyətlər
-- Hər bir məhsul `Product` ([models.py](../part2_ecommerce_engine/src/models.py)) strukturu ilə təmsil olunur: `product_id`, `name`, `category`, `price`, `rating`, `stock`, `sales_count`.
+- Hər bir məhsul `Product` ([models.py](../part2_ecommerce_engine/models.py)) strukturu ilə təmsil olunur: `product_id`, `name`, `category`, `price`, `rating`, `stock`, `sales_count`.
 - Məhdudiyyət: Python-un daxili `sorted()`, `.sort()`, `heapq` və `bisect` kitabxanalarından istifadə qadağandır. Bütün çeşidləmə (`insertion_sort`, `merge_sort`, `quick_sort`) və ikili aralıq axtarışı (`lower_bound_price`, `upper_bound_price`, `binary_range_search`) sıfırdan yazılmışdır.
 - Sabitlik (Stability) tələbi: Məhsullar qiymətə görə çeşidlənərkən eyni qiymətli məhsulların əvvəlki reytinq sırası pozulmamalıdır. Empirik sabitlik ölçməsi ([stability_results.csv](../part2_ecommerce_engine/results/stability_results.csv)) göstərir ki, $n=2000$ olduqda `insertion_sort` və `merge_sort` bütün ssenarilərdə `0` pozuntu ilə sabit qalır, `quick_sort` isə `6100`–`13743` sıra pozuntusu yaradır. Bu səbəbdən e-ticarət mühərrikində (`query_products`) defolt çeşidləyici kimi `merge_sort` seçilmişdir.
 
@@ -18,8 +18,7 @@ Müasir e-ticarət platformalarında istifadəçilər minlərlə məhsul arasın
   - `01_linear/`: Tələbənin öz laboratoriya işləri — `lab1_linked_list_csharp/` (C#, 9 tapşırıq), `lab2_playlist_history_queue_csharp/` (C#, pleylist, tarixçə, növbə) və `lab3_queues_python/` (Python, `collections.deque` növbələri).
   - `03_search_hashing/`: Tələbənin öz laboratoriya işi — `lab4_hash_tables_python/` (Python, Separate Chaining + MAD, Open Addressing, kolliziya analizi).
   - `02_sorting_recursion/` və `04_nonlinear_bst_graph/`: Bu mövzular üzrə laboratoriya işi olmadığı üçün AI (Antigravity) ilə hazırlanmış sadə Python modulları (`sorting_recursion.py` və `bst_graph.py`).
-- `part2_ecommerce_engine/src/`: `models.py`, `sorters.py`, `search.py`, `benchmark.py`.
-- `part2_ecommerce_engine/tests/test_engine.py`: 13 avtomatlaşdırılmış test (edge case-lər, mənfi/sıfır dəyərlər, sabitlik, Quick Sort qeyri-sabitlik nümunəsi, inteqrasiya və AST yoxlaması).
+- `part2_ecommerce_engine/`: `models.py`, `sorters.py`, `search.py`, `benchmark.py` və `test_engine.py` (13 avtomatlaşdırılmış test: edge case-lər, mənfi/sıfır dəyərlər, sabitlik, Quick Sort qeyri-sabitlik nümunəsi, inteqrasiya və AST yoxlaması).
 - `part2_ecommerce_engine/results/`: `benchmark_results.csv`, `range_search_results.csv`, `stability_results.csv`, `sorting_benchmark.png` və `stability_benchmark.png`.
 
 ### 1.4 Vaxt–Yaddaş Kompromisi (Time–Space Trade-off)
@@ -31,22 +30,22 @@ Müasir e-ticarət platformalarında istifadəçilər minlərlə məhsul arasın
 
 ## 2. Mənbə Kodu və Sənədləşdirmə
 
-- **Məlumat Modeli:** [models.py](../part2_ecommerce_engine/src/models.py) — `Product` dataclass və giriş validasiyası (`price >= 0`, `0 <= rating <= 5`, `stock >= 0`, `sales_count >= 0`).
-- **Çeşidləmə Mühərriki:** [sorters.py](../part2_ecommerce_engine/src/sorters.py)
+- **Məlumat Modeli:** [models.py](../part2_ecommerce_engine/models.py) — `Product` dataclass və giriş validasiyası (`price >= 0`, `0 <= rating <= 5`, `stock >= 0`, `sales_count >= 0`).
+- **Çeşidləmə Mühərriki:** [sorters.py](../part2_ecommerce_engine/sorters.py)
   - `insertion_sort`: Ciddi (`<`/`>`) müqayisə ilə sabit çeşidləmə.
   - `merge_sort`: Birləşdirmədə bərabər açarlar üçün sol elementə üstünlük verən sabit Divide & Conquer çeşidləmə.
   - `quick_sort`: Median-of-three pivot, 3-way partition və $O(\log n)$ stek dərinliyi (qeyri-sabit).
-- **Axtarış və Filtrləmə Mühərriki:** [search.py](../part2_ecommerce_engine/src/search.py)
+- **Axtarış və Filtrləmə Mühərriki:** [search.py](../part2_ecommerce_engine/search.py)
   - `lower_bound_price` (ilk `>=`) və `upper_bound_price` (ilk `>`): $O(\log n)$ sərhəd axtarışı.
   - `binary_range_search`: `[start:end]` dilimi ilə $O(\log n + k)$ aralıq axtarışı.
   - `query_products`: Qiymət aralığı, kateqoriya, reytinq filtrləri və seçilmiş alqoritmlə çeşidləmə.
-- **Benchmark və Sabitlik Ölçməsi:** [benchmark.py](../part2_ecommerce_engine/src/benchmark.py) — `time.perf_counter()` ilə vaxt (5 təkrar medianı) və `measure_stability()` ilə sabitlik pozuntusu ölçməsi.
+- **Benchmark və Sabitlik Ölçməsi:** [benchmark.py](../part2_ecommerce_engine/benchmark.py) — `time.perf_counter()` ilə vaxt (5 təkrar medianı) və `measure_stability()` ilə sabitlik pozuntusu ölçməsi.
 
 ---
 
 ## 3. Test Halları
 
-Testlər `pytest` vasitəsilə [test_engine.py](../part2_ecommerce_engine/tests/test_engine.py) faylında icra edilmişdir (`13 passed in 0.11s`):
+Testlər `pytest` vasitəsilə [test_engine.py](../part2_ecommerce_engine/test_engine.py) faylında icra edilmişdir (`13 passed in 0.11s`):
 
 | # | Test Adı | Yoxlanılan Ssenari | Nəticə |
 | :- | :--- | :--- | :---: |
@@ -62,7 +61,7 @@ Testlər `pytest` vasitəsilə [test_engine.py](../part2_ecommerce_engine/tests/
 | 10 | `test_stability_large_duplicate_dataset` | `n=500` təkrarlanan qiymətli datada 3 ssenaridə 0 pozuntu | PASSED |
 | 11 | `test_quick_sort_instability_demonstration` | 7 elementli deterministik nümunədə Quick Sort qeyri-sabitliyi | PASSED |
 | 12 | `test_query_products_integration` | Aralıq axtarışı + kateqoriya/reytinq filtri + `quick_sort` | PASSED |
-| 13 | `test_no_builtin_sort_or_bisect_used` | `src/` modullarında `sorted`/`.sort`/`heapq`/`bisect` qadağası (AST) | PASSED |
+| 13 | `test_no_builtin_sort_or_bisect_used` | Part II modullarında `sorted`/`.sort`/`heapq`/`bisect` qadağası (AST) | PASSED |
 
 ---
 
@@ -148,6 +147,7 @@ Bu layihədə iki AI vasitəsindən istifadə olunub: **Claude (Anthropic)** sor
 - **Test yazımı:** 13 unit test Antigravity tərəfindən yazılıb.
 - **Yoxlama və debugging:** Claude ilə nəticələr yoxlanılıb (testlərin keçməsi, laboratoriya fayllarının orijinalla müqayisəsi, README və hesabat iddialarının koda uyğunluğu).
 - **Hesabatın dəqiqləşdirilməsi:** Bölmə 5.2-dəki yoxlama cümləsinin dəqiqləşdirilməsi Antigravity ilə edilib (Claude tərəfindən hazırlanmış qısa sorğu ilə: 'Yalnız bölmə 5.2-dəki bir cümləni dəqiqləşdir, başqa heç nəyə toxunma').
+- **Kodun sadə struktura keçirilməsi:** Part II kodunun paket strukturundan sadə skript strukturuna çevrilməsi Antigravity ilə edilib (Claude tərəfindən hazırlanmış sorğu ilə: 'Alqoritmlərin məntiqini dəyişmə, yalnız fayl yerlərini, importları və yolları dəyişdir').
 
 **Antigravity-yə verilən əsas promptlar (Claude tərəfindən hazırlanıb, qısaldılmış formada):**
 
