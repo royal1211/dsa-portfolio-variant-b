@@ -160,3 +160,20 @@ def quick_sort(
 
     _quicksort_range(0, n - 1)
     return [item for _, item in pairs]
+
+
+if __name__ == "__main__":
+    from models import Product
+
+    demo_items = [
+        Product(1, "Item-1", "Electronics", 20.0, 5.0, 10),
+        Product(2, "Item-2", "Electronics", 10.0, 4.9, 10),
+        Product(3, "Item-3", "Electronics", 20.0, 4.8, 10),
+        Product(4, "Item-4", "Electronics", 30.0, 4.7, 10),
+        Product(5, "Item-5", "Electronics", 20.0, 4.6, 10),
+        Product(6, "Item-6", "Electronics", 10.0, 4.5, 10),
+        Product(7, "Item-7", "Electronics", 20.0, 4.4, 10),
+    ]
+    print("Insertion:", [p.product_id for p in insertion_sort(demo_items, key=lambda p: p.price)])
+    print("Merge    :", [p.product_id for p in merge_sort(demo_items, key=lambda p: p.price)])
+    print("Quick    :", [p.product_id for p in quick_sort(demo_items, key=lambda p: p.price)])

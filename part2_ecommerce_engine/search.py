@@ -2,8 +2,8 @@
 
 from typing import Callable
 
-from .models import Product
-from .sorters import insertion_sort, merge_sort, quick_sort
+from models import Product
+from sorters import insertion_sort, merge_sort, quick_sort
 
 
 def lower_bound_price(sorted_products: list[Product], min_price: float) -> int:

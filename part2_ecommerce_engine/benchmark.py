@@ -8,9 +8,9 @@ import random
 import statistics
 import time
 
-from .models import Product
-from .search import binary_range_search
-from .sorters import insertion_sort, merge_sort, quick_sort
+from models import Product
+from search import binary_range_search
+from sorters import insertion_sort, merge_sort, quick_sort
 
 
 def generate_products(n: int, distribution: str, seed: int = 42) -> list[Product]:
@@ -132,7 +132,7 @@ def measure_range_search_time(
 def run_benchmarks(output_dir: Path | None = None) -> tuple[Path, Path, Path, Path, Path]:
     """Vaxt və sabitlik ölçmələrini icra edir, CSV və PNG fayllarını yaradır."""
     if output_dir is None:
-        output_dir = Path(__file__).resolve().parent.parent / "results"
+        output_dir = Path(__file__).resolve().parent / "results"
     output_dir.mkdir(parents=True, exist_ok=True)
 
     sizes = [100, 500, 1000, 2000, 5000, 10000]

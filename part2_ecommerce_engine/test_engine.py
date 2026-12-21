@@ -1,23 +1,20 @@
 """E-ticarət axtarış və çeşidləmə mühərriki üçün unit testlər (edge cases + stability)."""
 
 import ast
-import inspect
+from pathlib import Path
 import unittest
 
-from part2_ecommerce_engine.src import benchmark as benchmark_module
-from part2_ecommerce_engine.src import search as search_module
-from part2_ecommerce_engine.src import sorters as sorters_module
-from part2_ecommerce_engine.src.benchmark import (
+from benchmark import (
     generate_stability_datasets,
     measure_stability,
 )
-from part2_ecommerce_engine.src.models import Product
-from part2_ecommerce_engine.src.search import (
+from models import Product
+from search import (
     binary_range_search,
     binary_search_exact_price,
     query_products,
 )
-from part2_ecommerce_engine.src.sorters import insertion_sort, merge_sort, quick_sort
+from sorters import insertion_sort, merge_sort, quick_sort
 
 
 def _make_product(
@@ -163,9 +160,10 @@ class TestEcommerceEngine(unittest.TestCase):
         self.assertEqual([p.product_id for p in result], [1, 4])
 
     def test_no_builtin_sort_or_bisect_used(self) -> None:
-        """src/ modullarında sorted/sort/heapq/bisect istifadə olunmadığını AST ilə yoxlayır."""
-        for mod in (sorters_module, search_module, benchmark_module):
-            tree = ast.parse(inspect.getsource(mod))
+        """Part II modullarında sorted/sort/heapq/bisect istifadə olunmadığını AST ilə yoxlayır."""
+        base_dir = Path(__file__).resolve().parent
+        for filename in ("models.py", "sorters.py", "search.py", "benchmark.py"):
+            tree = ast.parse((base_dir / filename).read_text(encoding="utf-8"))
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):
                     for alias in node.names:
